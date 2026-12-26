@@ -1,0 +1,2344 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>다인 유찬 예주 무한의 계단</title>
+  <style>
+    /* =========================================================
+       한글 폰트 (눈누 CDN - 3종 이내 + sans-serif 폴백)
+       ========================================================= */
+    @font-face {
+      font-family: 'BMJUA';
+      src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/BMJUA.woff') format('woff');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'GangwonEdu_OTFBold';
+      src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2201-2@1.0/GangwonEdu_OTFBoldA.woff') format('woff');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'GangwonEdu_OTFLight';
+      src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2201-2@1.0/GangwonEdu_OTFLightA.woff') format('woff');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    /* =========================================================
+       디자인 토큰 & 기본 리셋
+       ========================================================= */
+    :root {
+      --font-display: 'BMJUA', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      --font-bold: 'GangwonEdu_OTFBold', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      --font-light: 'GangwonEdu_OTFLight', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+
+      --ink: #2B2338;
+      --cream: #FFF7DF;
+      --cream-soft: #FFFDF5;
+      --gold: #FFD166;
+      --gold-deep: #F4A261;
+      --pink: #FF6B9D;
+      --mint: #2EC4B6;
+      --sky: #56CCF2;
+      --danger: #FF595E;
+      --border-w: 2.8px;
+      --shadow-ink: 0 4px 0 #2B2338;
+      --shadow-ink-sm: 0 2.5px 0 #2B2338;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #14172E;
+      font-family: var(--font-bold);
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      touch-action: manipulation;
+    }
+
+    /* =========================================================
+       반응형 앱 프레임 (모바일 100% / PC 중앙 게임기)
+       ========================================================= */
+    #app {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      height: 100dvh;
+      overflow: hidden;
+      background: #171B3A;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.55);
+    }
+
+    @media (min-width: 520px) {
+      #app {
+        height: min(94dvh, 860px);
+        border-radius: 28px;
+        border: 4px solid var(--ink);
+      }
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* =========================================================
+       상단 HUD (컴팩트 다크 네이비 글래스 바)
+       ========================================================= */
+    .hud-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: max(8px, env(safe-area-inset-top)) 12px 9px;
+      background: rgba(18, 22, 48, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 2.5px solid rgba(255, 247, 223, 0.18);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+      z-index: 15;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hud-row-1 {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-left-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .coin-pill {
+      pointer-events: auto;
+      background: var(--cream);
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-display);
+      font-size: 14px;
+      color: var(--ink);
+      box-shadow: var(--shadow-ink-sm);
+      line-height: 1;
+    }
+
+    .zone-badge {
+      background: rgba(255, 247, 223, 0.14);
+      color: #FFF7DF;
+      border: 1.5px solid rgba(255, 247, 223, 0.32);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .hud-actions {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--cream);
+      border: 2.5px solid var(--ink);
+      box-shadow: var(--shadow-ink-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.08s ease;
+    }
+    .icon-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    .hud-row-2 {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 0 2px;
+    }
+
+    .floor-display {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .floor-num {
+      font-family: var(--font-display);
+      font-size: clamp(30px, 8vw, 38px);
+      line-height: 1;
+      color: #FFFFFF;
+      -webkit-text-stroke: 2px var(--ink);
+      text-shadow: 0 3px 0 var(--ink);
+      letter-spacing: 0.5px;
+      transition: transform 0.08s ease, color 0.15s ease;
+    }
+    .floor-num.pop {
+      transform: scale(1.1);
+      color: #FFE69C;
+    }
+
+    .floor-unit {
+      font-family: var(--font-display);
+      font-size: 14px;
+      color: #FFE69C;
+    }
+
+    .stats-mini {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      font-size: 11px;
+      line-height: 1.3;
+      color: #E2E8F0;
+    }
+
+    .energy-bar-wrap {
+      width: 100%;
+      height: 9px;
+      background: rgba(10, 12, 28, 0.85);
+      border: 2px solid rgba(255, 247, 223, 0.35);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .energy-bar-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #2EC4B6, #FFD166, #FF9F1C);
+      transition: width 0.05s linear;
+    }
+    .energy-bar-fill.low {
+      background: linear-gradient(90deg, #FF595E, #FF9F1C);
+    }
+
+    /* =========================================================
+       하단 조작 버튼 (방향 전환 / 내려가기)
+       ========================================================= */
+    .controls-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 8px 12px max(12px, env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .ctrl-btn {
+      pointer-events: auto;
+      height: 76px;
+      border-radius: 20px;
+      border: 3px solid var(--ink);
+      box-shadow: 0 5px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .ctrl-btn::before {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 10px;
+      right: 10px;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.32);
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .ctrl-btn:active, .ctrl-btn.pressed {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    .ctrl-turn {
+      background: linear-gradient(180deg, #FF9EBB 0%, #FF6B9D 100%);
+    }
+    .ctrl-down {
+      background: linear-gradient(180deg, #72EFDD 0%, #2EC4B6 100%);
+    }
+
+    .ctrl-label {
+      font-family: var(--font-display);
+      font-size: 21px;
+      color: #FFFFFF;
+      -webkit-text-stroke: 1.5px var(--ink);
+      text-shadow: 0 2px 0 var(--ink);
+      line-height: 1.05;
+    }
+    .ctrl-hint {
+      font-family: var(--font-bold);
+      font-size: 11px;
+      color: #FFFFFF;
+      background: rgba(43, 35, 56, 0.38);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* =========================================================
+       오버레이 모달 (로비 / 상점 / 게임오버)
+       ========================================================= */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(16, 20, 44, 0.76);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      transition: opacity 0.2s ease;
+    }
+    .overlay.hidden {
+      display: none !important;
+    }
+
+    .card {
+      width: 100%;
+      max-height: 92%;
+      overflow-y: auto;
+      background: var(--cream);
+      border: 3px solid var(--ink);
+      border-radius: 24px;
+      box-shadow: 0 8px 0 var(--ink);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .title-main {
+      font-family: var(--font-display);
+      font-size: clamp(24px, 6.8vw, 30px);
+      line-height: 1.18;
+      text-align: center;
+      margin: 0;
+      color: #FF6B9D;
+      -webkit-text-stroke: 1.8px var(--ink);
+      text-shadow: 0 3px 0 var(--ink);
+    }
+
+    .subtitle {
+      font-family: var(--font-light);
+      font-size: 13px;
+      text-align: center;
+      margin: 0;
+      color: #554C68;
+      line-height: 1.35;
+    }
+
+    /* 캐릭터 선택 카드 */
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .char-card {
+      background: var(--cream-soft);
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: var(--shadow-ink-sm);
+      transition: transform 0.1s ease, background 0.12s ease;
+    }
+    .char-card.selected {
+      background: #FFE8A3;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 0 var(--ink);
+    }
+    .char-card canvas {
+      width: 64px;
+      height: 76px;
+      display: block;
+    }
+    .char-name {
+      font-family: var(--font-display);
+      font-size: 15px;
+      color: var(--ink);
+    }
+    .char-tag {
+      font-family: var(--font-bold);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      color: var(--ink);
+    }
+    .char-tag.boy { background: #BDE0FE; }
+    .char-tag.girl { background: #FFCAD4; }
+
+    /* 공통 버튼 */
+    .btn {
+      width: 100%;
+      border: 2.8px solid var(--ink);
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-family: var(--font-display);
+      font-size: 18px;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: var(--shadow-ink);
+      transition: transform 0.07s ease, box-shadow 0.07s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, #FFE066 0%, #FFB703 100%);
+      font-size: 20px;
+    }
+    .btn-shop {
+      background: linear-gradient(180deg, #FFAFCC 0%, #FF6B9D 100%);
+      color: #FFFFFF;
+      -webkit-text-stroke: 1px var(--ink);
+      text-shadow: 0 2px 0 var(--ink);
+    }
+    .btn-soft {
+      background: #FFFFFF;
+    }
+
+    /* 엘리베이터 버튼 (로비 & 게임오버 전용) */
+    .elev-box {
+      background: #FFF2C6;
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .elev-box-title {
+      font-family: var(--font-bold);
+      font-size: 12px;
+      text-align: center;
+      color: #554C68;
+    }
+    .elev-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .elev-btn {
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 8px 6px;
+      cursor: pointer;
+      box-shadow: var(--shadow-ink-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.07s ease;
+    }
+    .elev-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+    .elev-btn.silver {
+      background: linear-gradient(180deg, #F8FAFC 0%, #CBD5E1 100%);
+    }
+    .elev-btn.gold {
+      background: linear-gradient(180deg, #FFF3B0 0%, #FFB703 100%);
+    }
+    .elev-btn-name {
+      font-family: var(--font-display);
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .elev-btn-desc {
+      font-family: var(--font-bold);
+      font-size: 11px;
+      color: #334155;
+      background: rgba(255, 255, 255, 0.72);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    /* 결과 그리드 */
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .result-box {
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 8px;
+      text-align: center;
+    }
+    .result-lbl {
+      font-family: var(--font-light);
+      font-size: 11px;
+      color: #64748B;
+    }
+    .result-val {
+      font-family: var(--font-display);
+      font-size: 18px;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    /* =========================================================
+       상점 UI (남자 코너 / 여자 코너 / 머리띠 코너)
+       ========================================================= */
+    .shop-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .shop-preview-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 8px 10px;
+    }
+    .shop-preview-bar canvas {
+      width: 68px;
+      height: 82px;
+      background: #EEF6FF;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+    .shop-char-switcher {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 5px;
+    }
+    .mini-chip {
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-family: var(--font-bold);
+      font-size: 11px;
+      background: var(--cream);
+      cursor: pointer;
+    }
+    .mini-chip.active {
+      background: #FFD166;
+    }
+
+    .shop-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .shop-tab {
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 7px 4px;
+      font-family: var(--font-display);
+      font-size: 13px;
+      background: #FFFFFF;
+      cursor: pointer;
+      box-shadow: var(--shadow-ink-sm);
+    }
+    .shop-tab.active {
+      background: #56CCF2;
+      color: var(--ink);
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .shop-item {
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      text-align: center;
+    }
+    .shop-item.equipped {
+      background: #FFF3BF;
+    }
+    .shop-item canvas {
+      width: 54px;
+      height: 54px;
+      display: block;
+    }
+    .shop-item-name {
+      font-family: var(--font-bold);
+      font-size: 12px;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .shop-item-btn {
+      width: 100%;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 5px 4px;
+      font-family: var(--font-display);
+      font-size: 12px;
+      cursor: pointer;
+      background: #FFD166;
+      color: var(--ink);
+    }
+    .shop-item-btn.owned {
+      background: #A8E6CF;
+    }
+    .shop-item-btn.active {
+      background: #2EC4B6;
+      color: #FFFFFF;
+    }
+
+    /* 토스트 메시지 (alert 대체) */
+    .toast {
+      position: absolute;
+      top: 108px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(43, 35, 56, 0.94);
+      color: #FFF7DF;
+      border: 2px solid #FFD166;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: var(--font-bold);
+      font-size: 12px;
+      white-space: nowrap;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- 메인 게임 캔버스 -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- 상단 HUD (컴팩트 다크 네이비 글래스 바) -->
+    <div class="hud-top">
+      <div class="hud-row-1">
+        <div class="hud-left-group">
+          <div class="coin-pill">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9.5" fill="#FFD166" stroke="#2B2338" stroke-width="2.4"/>
+              <text x="12" y="16" text-anchor="middle" font-size="11" font-weight="bold" fill="#2B2338">C</text>
+            </svg>
+            <span id="hudCoins">600</span>
+          </div>
+          <div class="zone-badge" id="zoneBadge">별빛 성층권</div>
+        </div>
+        <div class="hud-actions">
+          <button class="icon-btn" id="btnShopHud" title="상점" aria-label="상점">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B2338" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <path d="M16 10a4 4 0 0 1-8 0"/>
+            </svg>
+          </button>
+          <button class="icon-btn" id="btnSound" title="소리" aria-label="소리">
+            <svg id="iconSoundOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B2338" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </svg>
+            <svg id="iconSoundOff" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B2338" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <line x1="23" y1="9" x2="17" y2="15"/>
+              <line x1="17" y1="9" x2="23" y2="15"/>
+            </svg>
+          </button>
+          <button class="icon-btn" id="btnHomeHud" title="로비" aria-label="로비">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B2338" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="hud-row-2">
+        <div class="floor-display">
+          <div class="floor-num" id="floorNum">10,000</div>
+          <div class="floor-unit">층</div>
+        </div>
+        <div class="stats-mini">
+          <span>내려간 계단: <strong id="hudSteps" style="color:#FFD166;">0</strong></span>
+          <span>최고 기록: <strong id="hudBest" style="color:#7DD3FC;">10,000</strong>층</span>
+        </div>
+      </div>
+
+      <div class="energy-bar-wrap">
+        <div class="energy-bar-fill" id="energyFill"></div>
+      </div>
+    </div>
+
+    <!-- 하단 조작 버튼 (왼쪽: 방향 전환 / 오른쪽: 내려가기) -->
+    <div class="controls-bottom">
+      <button class="ctrl-btn ctrl-turn" id="btnTurn" type="button">
+        <span class="ctrl-label">↺ 방향 전환</span>
+        <span class="ctrl-hint">← / A / Z</span>
+      </button>
+      <button class="ctrl-btn ctrl-down" id="btnDown" type="button">
+        <span class="ctrl-label">↓ 내려가기</span>
+        <span class="ctrl-hint">→ / D / Space</span>
+      </button>
+    </div>
+
+    <!-- 토스트 알림 -->
+    <div class="toast" id="toast"></div>
+
+    <!-- =========================================================
+         로비 오버레이 (게임 시작 전 - 엘리베이터 표시)
+         ========================================================= -->
+    <div class="overlay" id="lobbyOverlay">
+      <div class="card">
+        <h1 class="title-main">다인 유찬 예주<br>무한의 계단</h1>
+        <p class="subtitle">하늘 끝 10,000층에서 0층까지! 숫자가 작아지는 신나는 계단 내려가기!</p>
+
+        <!-- 3명의 캐릭터 선택 -->
+        <div class="char-grid" id="lobbyCharGrid"></div>
+
+        <!-- 로비 전용 엘리베이터 탑승 메뉴 -->
+        <div class="elev-box">
+          <div class="elev-box-title">🛗 초고속 엘리베이터로 바로 내려가기 (플레이 중에는 숨겨져요!)</div>
+          <div class="elev-grid">
+            <button class="elev-btn silver" id="btnSilverLobby" type="button">
+              <span class="elev-btn-name">은 엘리베이터</span>
+              <span class="elev-btn-desc">500C → -1,000층</span>
+            </button>
+            <button class="elev-btn gold" id="btnGoldLobby" type="button">
+              <span class="elev-btn-name">금 엘리베이터</span>
+              <span class="elev-btn-desc">1,000C → -2,000층</span>
+            </button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="btnStart" type="button">게임 시작! ↓</button>
+        <button class="btn btn-shop" id="btnLobbyShop" type="button">🛍️ 옷 &amp; 머리띠 상점</button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         상점 오버레이 (남자 코너 / 여자 코너 / 머리띠 코너)
+         ========================================================= -->
+    <div class="overlay hidden" id="shopOverlay">
+      <div class="card">
+        <div class="shop-header">
+          <h2 class="title-main" style="font-size:22px; text-align:left;">🛍️ 코디 상점</h2>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <div class="coin-pill">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="9.5" fill="#FFD166" stroke="#2B2338" stroke-width="2.4"/>
+              </svg>
+              <span id="shopCoins">600</span>
+            </div>
+            <button class="icon-btn" id="btnCloseShop" type="button" aria-label="닫기">✕</button>
+          </div>
+        </div>
+
+        <!-- 실시간 착용 미리보기 -->
+        <div class="shop-preview-bar">
+          <canvas id="shopPreviewCanvas" width="136" height="164"></canvas>
+          <div style="flex:1;">
+            <div style="font-family:var(--font-display); font-size:16px;" id="shopCharTitle">허유찬</div>
+            <div style="font-family:var(--font-light); font-size:12px; color:#554C68;" id="shopCharEquipInfo">옷과 머리띠를 골라 입혀보세요!</div>
+            <div class="shop-char-switcher" id="shopCharSwitcher"></div>
+          </div>
+        </div>
+
+        <!-- 3개 코너 탭 -->
+        <div class="shop-tabs">
+          <button class="shop-tab active" data-tab="boy" type="button">남자 코너</button>
+          <button class="shop-tab" data-tab="girl" type="button">여자 코너</button>
+          <button class="shop-tab" data-tab="headband" type="button">머리띠 코너</button>
+        </div>
+
+        <!-- 아이템 목록 -->
+        <div class="shop-grid" id="shopGrid"></div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         게임오버 / 0층 클리어 오버레이 (엘리베이터 부활 표시)
+         ========================================================= -->
+    <div class="overlay hidden" id="gameOverOverlay">
+      <div class="card">
+        <h2 class="title-main" id="overTitle" style="font-size:26px;">앗! 계단을 놓쳤어요!</h2>
+        <p class="subtitle" id="overMsg">엘리베이터를 타면 여기서 바로 더 아래로 이어갈 수 있어요!</p>
+
+        <div class="result-grid">
+          <div class="result-box">
+            <div class="result-lbl">도달한 층수</div>
+            <div class="result-val" id="resFloor">9,980층</div>
+          </div>
+          <div class="result-box">
+            <div class="result-lbl">내려간 계단</div>
+            <div class="result-val" id="resSteps">20계단</div>
+          </div>
+          <div class="result-box">
+            <div class="result-lbl">획득한 코인</div>
+            <div class="result-val" id="resCoins">+40C</div>
+          </div>
+          <div class="result-box">
+            <div class="result-lbl">최고 기록</div>
+            <div class="result-val" id="resBest">9,980층</div>
+          </div>
+        </div>
+
+        <!-- 게임오버 전용 엘리베이터 부활 메뉴 (0층 클리어 시 숨김) -->
+        <div class="elev-box" id="overElevBox">
+          <div class="elev-box-title">🛗 엘리베이터로 부활 &amp; 초고속 하강!</div>
+          <div class="elev-grid">
+            <button class="elev-btn silver" id="btnSilverOver" type="button">
+              <span class="elev-btn-name">은 엘리베이터</span>
+              <span class="elev-btn-desc">500C → -1,000층</span>
+            </button>
+            <button class="elev-btn gold" id="btnGoldOver" type="button">
+              <span class="elev-btn-name">금 엘리베이터</span>
+              <span class="elev-btn-desc">1,000C → -2,000층</span>
+            </button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="btnRetry" type="button">처음부터 다시 내려가기 ↓</button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn btn-shop" id="btnOverShop" type="button" style="font-size:15px;">🛍️ 상점</button>
+          <button class="btn btn-soft" id="btnOverLobby" type="button" style="font-size:15px;">🏠 로비</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         1. 캐릭터 & 상점 아이템 데이터
+         ========================================================= */
+      const CHARACTERS = {
+        yuchan: {
+          id: 'yuchan',
+          name: '허유찬',
+          gender: 'boy',
+          tag: '남자',
+          hairColor: '#242234',
+          eyeColor: '#2B59C3',
+          skin: '#FFE3CE',
+          blush: '#FF9EAA'
+        },
+        dain: {
+          id: 'dain',
+          name: '유다인',
+          gender: 'girl',
+          tag: '여자',
+          hairColor: '#4A2C2A',
+          eyeColor: '#7B2CBF',
+          skin: '#FFE8D6',
+          blush: '#FF8FAB'
+        },
+        yeju: {
+          id: 'yeju',
+          name: '허예주',
+          gender: 'girl',
+          tag: '여자',
+          hairColor: '#2C263B',
+          eyeColor: '#D6336C',
+          skin: '#FFE6D4',
+          blush: '#FF99B6'
+        }
+      };
+
+      // 남자 코너 옷 (8종)
+      const BOY_OUTFITS = [
+        { id: 'boy_school',   name: '기본 스쿨룩',       price: 0,   top: '#3B5998', accent: '#FFFFFF', bottom: '#2B2D42', style: 'suit' },
+        { id: 'boy_mint',     name: '민트 후드집업',     price: 150, top: '#2EC4B6', accent: '#FFFFFF', bottom: '#334155', style: 'hoodie' },
+        { id: 'boy_prince',   name: '네이비 왕자 정장',  price: 300, top: '#1D3557', accent: '#FFD166', bottom: '#1D3557', style: 'prince' },
+        { id: 'boy_varsity',  name: '스트릿 바시티 자켓', price: 250, top: '#E63946', accent: '#FFF7DF', bottom: '#1F2937', style: 'varsity' },
+        { id: 'boy_space',    name: '우주 탐험복',       price: 400, top: '#F8FAFC', accent: '#38BDF8', bottom: '#CBD5E1', style: 'space' },
+        { id: 'boy_idol',     name: '아이돌 무대 재킷',  price: 450, top: '#7209B7', accent: '#4CC9F0', bottom: '#1E1B4B', style: 'prince' },
+        { id: 'boy_soccer',   name: '축구 에이스 유니폼', price: 200, top: '#FF595E', accent: '#FFCA3A', bottom: '#1D3557', style: 'sport' },
+        { id: 'boy_trench',   name: '베이지 트렌치코트', price: 350, top: '#D4A373', accent: '#FAEDCD', bottom: '#4A3F35', style: 'coat' }
+      ];
+
+      // 여자 코너 옷 (8종)
+      const GIRL_OUTFITS = [
+        { id: 'girl_school',  name: '기본 스쿨 원피스',  price: 0,   top: '#FF6B9D', accent: '#FFFFFF', bottom: '#FF6B9D', style: 'dress' },
+        { id: 'girl_frill',   name: '핑크 프릴 드레스',  price: 200, top: '#FF8FAB', accent: '#FFE5EC', bottom: '#FB6F92', style: 'frill' },
+        { id: 'girl_sailor',  name: '하늘빛 세일러복',   price: 180, top: '#FFFFFF', accent: '#38BDF8', bottom: '#2563EB', style: 'sailor' },
+        { id: 'girl_ballet',  name: '별빛 발레 튜튜',    price: 320, top: '#C77DFF', accent: '#FFD166', bottom: '#E0AAFF', style: 'frill' },
+        { id: 'girl_fairy',   name: '숲속 요정 드레스',  price: 350, top: '#52B788', accent: '#D8F3DC', bottom: '#40916C', style: 'frill' },
+        { id: 'girl_popstar', name: '팝스타 아이돌 의상', price: 420, top: '#FF006E', accent: '#FFBE0B', bottom: '#3A86FF', style: 'dress' },
+        { id: 'girl_cherry',  name: '체리 체크 코트',    price: 280, top: '#D90429', accent: '#FFF0F3', bottom: '#8D0801', style: 'coat' },
+        { id: 'girl_gold',    name: '골드 공주 드레스',  price: 500, top: '#FFB703', accent: '#FFF3B0', bottom: '#FB8500', style: 'frill' }
+      ];
+
+      // 머리띠 코너 (11종 - 남녀 공용)
+      const HEADBANDS = [
+        { id: 'hb_none',    name: '기본 (없음)',     price: 0,   color: '#CBD5E1', type: 'none' },
+        { id: 'hb_bunny',   name: '분홍 토끼 귀',    price: 120, color: '#FF8FAB', type: 'bunny' },
+        { id: 'hb_cat',     name: '검정 고양이 귀',  price: 120, color: '#2B2338', type: 'cat' },
+        { id: 'hb_crown',   name: '반짝 황금 왕관',  price: 300, color: '#FFD166', type: 'crown' },
+        { id: 'hb_tiara',   name: '공주 티아라',     price: 280, color: '#72EFDD', type: 'tiara' },
+        { id: 'hb_ribbon',  name: '왕 리본 머리띠',  price: 150, color: '#FF595E', type: 'ribbon' },
+        { id: 'hb_flower',  name: '봄꽃 화관',       price: 180, color: '#FFAFCC', type: 'flower' },
+        { id: 'hb_star',    name: '별빛 안테나',     price: 220, color: '#FFE066', type: 'star' },
+        { id: 'hb_bear',    name: '귀여운 곰돌이 귀', price: 140, color: '#B07D62', type: 'bear' },
+        { id: 'hb_halo',    name: '천사 헤일로',     price: 350, color: '#FFF3B0', type: 'halo' },
+        { id: 'hb_headset', name: '네온 헤드셋',     price: 260, color: '#4CC9F0', type: 'headset' }
+      ];
+
+      /* =========================================================
+         2. 안전한 저장 데이터 (try/catch localStorage)
+         ========================================================= */
+      const SAVE_KEY = 'dain_yuchan_yeju_stairs_v2';
+      let saveData = {
+        coins: 600,
+        bestFloor: 10000,
+        selectedChar: 'dain',
+        soundOn: true,
+        ownedBoy: ['boy_school'],
+        ownedGirl: ['girl_school'],
+        ownedHeadbands: ['hb_none'],
+        equipped: {
+          yuchan: { outfit: 'boy_school', headband: 'hb_none' },
+          dain:   { outfit: 'girl_school', headband: 'hb_none' },
+          yeju:   { outfit: 'girl_school', headband: 'hb_none' }
+        }
+      };
+
+      function loadSave() {
+        try {
+          const raw = window.localStorage.getItem(SAVE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              saveData = Object.assign({}, saveData, parsed);
+              if (!saveData.equipped) {
+                saveData.equipped = {
+                  yuchan: { outfit: 'boy_school', headband: 'hb_none' },
+                  dain:   { outfit: 'girl_school', headband: 'hb_none' },
+                  yeju:   { outfit: 'girl_school', headband: 'hb_none' }
+                };
+              }
+            }
+          }
+        } catch (e) {
+          // 샌드박스 iframe 환경에서는 메모리 상태로 안전하게 유지
+        }
+      }
+
+      function persistSave() {
+        try {
+          window.localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+        } catch (e) {
+          // 무시
+        }
+      }
+
+      /* =========================================================
+         3. 안전한 Web Audio API 효과음
+         ========================================================= */
+      let audioCtx = null;
+      function playSfx(type) {
+        if (!saveData.soundOn) return;
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            audioCtx = new AC();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          if (type === 'step') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(340, now + 0.06);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+            osc.start(now);
+            osc.stop(now + 0.07);
+          } else if (type === 'coin') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, now);
+            osc.frequency.setValueAtTime(1180, now + 0.05);
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.start(now);
+            osc.stop(now + 0.16);
+          } else if (type === 'fall') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(320, now);
+            osc.frequency.exponentialRampToValueAtTime(90, now + 0.35);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+            osc.start(now);
+            osc.stop(now + 0.36);
+          } else if (type === 'buy') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(587, now);
+            osc.frequency.setValueAtTime(784, now + 0.07);
+            osc.frequency.setValueAtTime(1046, now + 0.14);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.start(now);
+            osc.stop(now + 0.28);
+          } else if (type === 'elev_start') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(440, now);
+            osc.frequency.exponentialRampToValueAtTime(180, now + 0.4);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+            osc.start(now);
+            osc.stop(now + 0.42);
+          } else if (type === 'elev_ding') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(1046, now);
+            osc.frequency.setValueAtTime(1318, now + 0.1);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+            osc.start(now);
+            osc.stop(now + 0.4);
+          }
+        } catch (e) {
+          // 오디오 오류 무시
+        }
+      }
+
+      /* =========================================================
+         4. 캔버스 캐릭터 & 아이템 렌더링 (날씬하고 예쁘고 잘생긴 애니메이션풍)
+         ========================================================= */
+      function getOutfitObj(charId) {
+        const c = CHARACTERS[charId];
+        const eq = saveData.equipped[charId] || {};
+        const list = c.gender === 'boy' ? BOY_OUTFITS : GIRL_OUTFITS;
+        return list.find(o => o.id === eq.outfit) || list[0];
+      }
+
+      function getHeadbandObj(charId) {
+        const eq = saveData.equipped[charId] || {};
+        return HEADBANDS.find(h => h.id === eq.headband) || HEADBANDS[0];
+      }
+
+      function drawHeadband(ctx, hb, scale) {
+        if (!hb || hb.type === 'none') return;
+        ctx.save();
+        ctx.lineWidth = 2.2 / scale;
+        ctx.strokeStyle = '#2B2338';
+
+        if (hb.type === 'bunny') {
+          ctx.fillStyle = hb.color;
+          // 왼쪽/오른쪽 토끼 귀
+          [-8, 8].forEach(ox => {
+            ctx.beginPath();
+            ctx.ellipse(ox, -48, 4.5, 13, ox < 0 ? -0.15 : 0.15, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#FFE5EC';
+            ctx.beginPath();
+            ctx.ellipse(ox, -47, 2, 7.5, ox < 0 ? -0.15 : 0.15, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = hb.color;
+          });
+        } else if (hb.type === 'cat') {
+          ctx.fillStyle = hb.color;
+          [[-13, -36, -6, -48, -2, -37], [13, -36, 6, -48, 2, -37]].forEach(pts => {
+            ctx.beginPath();
+            ctx.moveTo(pts[0], pts[1]);
+            ctx.lineTo(pts[2], pts[3]);
+            ctx.lineTo(pts[4], pts[5]);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          });
+        } else if (hb.type === 'crown') {
+          ctx.fillStyle = '#FFD166';
+          ctx.beginPath();
+          ctx.moveTo(-10, -37);
+          ctx.lineTo(-11, -48);
+          ctx.lineTo(-4, -43);
+          ctx.lineTo(0, -51);
+          ctx.lineTo(4, -43);
+          ctx.lineTo(11, -48);
+          ctx.lineTo(10, -37);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#FF595E';
+          ctx.beginPath();
+          ctx.arc(0, -41, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (hb.type === 'tiara') {
+          ctx.fillStyle = '#72EFDD';
+          ctx.beginPath();
+          ctx.moveTo(-11, -37);
+          ctx.quadraticCurveTo(0, -50, 11, -37);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#FF6B9D';
+          ctx.beginPath();
+          ctx.arc(0, -42, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (hb.type === 'ribbon') {
+          ctx.fillStyle = '#FF595E';
+          ctx.beginPath();
+          ctx.ellipse(-7, -41, 7, 4.5, -0.25, 0, Math.PI * 2);
+          ctx.ellipse(7, -41, 7, 4.5, 0.25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#FFD166';
+          ctx.beginPath();
+          ctx.arc(0, -41, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (hb.type === 'flower') {
+          const cols = ['#FF8FAB', '#FFD166', '#A8E6CF', '#FF8FAB', '#C77DFF'];
+          [-12, -6, 0, 6, 12].forEach((ox, idx) => {
+            ctx.fillStyle = cols[idx];
+            ctx.beginPath();
+            ctx.arc(ox, -38 - (idx === 2 ? 2 : 0), 3.6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          });
+        } else if (hb.type === 'star') {
+          [-7, 7].forEach(ox => {
+            ctx.beginPath();
+            ctx.moveTo(ox * 0.6, -37);
+            ctx.lineTo(ox, -48);
+            ctx.stroke();
+            ctx.fillStyle = '#FFE066';
+            ctx.beginPath();
+            ctx.arc(ox, -49, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          });
+        } else if (hb.type === 'bear') {
+          ctx.fillStyle = hb.color;
+          [-10, 10].forEach(ox => {
+            ctx.beginPath();
+            ctx.arc(ox, -40, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#FFE3CE';
+            ctx.beginPath();
+            ctx.arc(ox, -40, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = hb.color;
+          });
+        } else if (hb.type === 'halo') {
+          ctx.strokeStyle = '#FFD166';
+          ctx.lineWidth = 3 / scale;
+          ctx.beginPath();
+          ctx.ellipse(0, -48, 12, 3.8, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (hb.type === 'headset') {
+          ctx.strokeStyle = '#4CC9F0';
+          ctx.lineWidth = 3 / scale;
+          ctx.beginPath();
+          ctx.arc(0, -26, 17, Math.PI, 0);
+          ctx.stroke();
+          ctx.fillStyle = '#4CC9F0';
+          ctx.strokeStyle = '#2B2338';
+          ctx.lineWidth = 1.8 / scale;
+          ctx.beginPath();
+          ctx.roundRect(-19, -31, 5, 10, 2);
+          ctx.roundRect(14, -31, 5, 10, 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      /**
+       * 발밑 기준(0, 0)으로 날씬하고 예쁘고 잘생긴 캐릭터 그리기
+       */
+      function drawCharacter(ctx, x, y, charId, facing, stepBob, scale = 1) {
+        const c = CHARACTERS[charId] || CHARACTERS.dain;
+        const outfit = getOutfitObj(charId);
+        const hb = getHeadbandObj(charId);
+
+        ctx.save();
+        ctx.translate(x, y - stepBob);
+        ctx.scale(facing * scale, scale);
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#2B2338';
+        ctx.lineWidth = 2.2;
+
+        // 1. 뒷머리 (여자 캐릭터)
+        if (charId === 'dain') {
+          // 유다인: 길고 우아한 웨이브 생머리
+          ctx.fillStyle = c.hairColor;
+          ctx.beginPath();
+          ctx.moveTo(-14, -32);
+          ctx.quadraticCurveTo(-19, -12, -14, -2);
+          ctx.lineTo(14, -2);
+          ctx.quadraticCurveTo(19, -12, 14, -32);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (charId === 'yeju') {
+          // 허예주: 사랑스러운 하이 포니테일
+          ctx.fillStyle = c.hairColor;
+          ctx.beginPath();
+          ctx.ellipse(-13, -24, 6.5, 12, 0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // 머리끈
+          ctx.fillStyle = '#FF6B9D';
+          ctx.beginPath();
+          ctx.arc(-10, -32, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // 2. 날씬한 다리 & 신발
+        const legSwing = stepBob > 1 ? 3 : 0;
+        ctx.fillStyle = c.gender === 'boy' ? outfit.bottom : c.skin;
+        // 왼다리
+        ctx.beginPath();
+        ctx.roundRect(-6.5, -15, 5, 13 - legSwing * 0.4, 2.5);
+        ctx.fill();
+        ctx.stroke();
+        // 오른다리
+        ctx.beginPath();
+        ctx.roundRect(1.5, -15, 5, 13 + legSwing * 0.4, 2.5);
+        ctx.fill();
+        ctx.stroke();
+
+        // 신발
+        ctx.fillStyle = '#2B2338';
+        ctx.beginPath();
+        ctx.roundRect(-7, -4, 6.5, 4, 2);
+        ctx.roundRect(1.5, -4, 6.5, 4, 2);
+        ctx.fill();
+
+        // 3. 날씬한 상체 & 의상
+        if (c.gender === 'girl') {
+          // 원피스 / 프릴 드레스 실루엣
+          ctx.fillStyle = outfit.top;
+          ctx.beginPath();
+          ctx.moveTo(-7, -27);
+          ctx.lineTo(7, -27);
+          ctx.lineTo(11, -11);
+          ctx.lineTo(-11, -11);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // 포인트 카라/리본/프릴
+          ctx.fillStyle = outfit.accent;
+          if (outfit.style === 'frill') {
+            ctx.beginPath();
+            ctx.moveTo(-10, -14);
+            ctx.lineTo(10, -14);
+            ctx.lineTo(11, -11);
+            ctx.lineTo(-11, -11);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.beginPath();
+          ctx.moveTo(-5, -27);
+          ctx.lineTo(0, -21);
+          ctx.lineTo(5, -27);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          // 남자 날씬한 재킷/후드/유니폼
+          ctx.fillStyle = outfit.top;
+          ctx.beginPath();
+          ctx.roundRect(-8.5, -27, 17, 15, 4);
+          ctx.fill();
+          ctx.stroke();
+
+          // 포인트 라인 / 넥타이 / 브이넥
+          ctx.fillStyle = outfit.accent;
+          ctx.beginPath();
+          ctx.moveTo(-4, -27);
+          ctx.lineTo(0, -19);
+          ctx.lineTo(4, -27);
+          ctx.closePath();
+          ctx.fill();
+          if (outfit.style === 'prince') {
+            ctx.fillStyle = '#FFD166';
+            ctx.fillRect(-1.5, -25, 3, 10);
+          }
+        }
+
+        // 4. 팔
+        ctx.fillStyle = outfit.top;
+        ctx.beginPath();
+        ctx.roundRect(-11.5, -25, 4, 11, 2);
+        ctx.roundRect(7.5, -25, 4, 11, 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 5. 얼굴 (갸름하고 예쁜/잘생긴 비율)
+        ctx.fillStyle = c.skin;
+        ctx.beginPath();
+        ctx.ellipse(0, -34, 12.5, 11.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 볼터치
+        ctx.fillStyle = c.blush;
+        ctx.globalAlpha = 0.45;
+        ctx.beginPath();
+        ctx.ellipse(-6.5, -31.5, 2.8, 1.6, 0, 0, Math.PI * 2);
+        ctx.ellipse(7.5, -31.5, 2.8, 1.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        // 6. 초롱초롱한 눈 (앞쪽을 향하도록 살짝 오른쪽 치우침)
+        [[-3.2, -34], [5.2, -34]].forEach(([ex, ey]) => {
+          ctx.fillStyle = c.eyeColor;
+          ctx.beginPath();
+          ctx.ellipse(ex, ey, 2.3, 3.0, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // 반짝이 하이라이트
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(ex + 0.7, ey - 1.1, 1.0, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // 미소
+        ctx.strokeStyle = '#7F3F4A';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(1.2, -30.5, 2.6, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+
+        // 7. 앞머리
+        ctx.fillStyle = c.hairColor;
+        ctx.strokeStyle = '#2B2338';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        if (c.gender === 'boy') {
+          // 허유찬: 깔끔하고 멋진 댄디 숏컷
+          ctx.moveTo(-13, -34);
+          ctx.quadraticCurveTo(-13, -47, 0, -47);
+          ctx.quadraticCurveTo(14, -47, 13.5, -34);
+          ctx.lineTo(9, -39);
+          ctx.lineTo(4, -36);
+          ctx.lineTo(0, -40);
+          ctx.lineTo(-5, -36);
+          ctx.lineTo(-9, -39);
+          ctx.closePath();
+        } else {
+          // 유다인 / 허예주: 사랑스러운 시스루 뱅 앞머리
+          ctx.moveTo(-13, -33);
+          ctx.quadraticCurveTo(-13, -47, 0, -47);
+          ctx.quadraticCurveTo(13.5, -47, 13, -33);
+          ctx.lineTo(9, -38);
+          ctx.lineTo(4, -36);
+          ctx.lineTo(0, -39);
+          ctx.lineTo(-4, -36);
+          ctx.lineTo(-9, -38);
+          ctx.closePath();
+        }
+        ctx.fill();
+        ctx.stroke();
+
+        // 8. 머리띠 착용
+        drawHeadband(ctx, hb, scale);
+
+        ctx.restore();
+      }
+
+      /* =========================================================
+         5. 게임 상태 & 계단 로직 (10,000층 → 0층)
+         ========================================================= */
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+
+      let viewW = 390;
+      let viewH = 720;
+      let dpr = 1;
+
+      const STEP_X = 56;
+      const STEP_Y = 38;
+
+      let gameState = 'lobby'; // 'lobby' | 'playing' | 'elevator' | 'falling' | 'gameover'
+      let stairs = [];
+      let currentIndex = 0;
+      let currentFloor = 10000;
+      let stepsDescended = 0;
+      let runCoins = 0;
+
+      let facing = 1; // 1: 오른쪽, -1: 왼쪽
+      let playerX = 0;
+      let playerY = 0;
+      let stepBob = 0;
+      let fallVelY = 0;
+
+      let camX = 0;
+      let camY = 0;
+
+      let energy = 100;
+      let graceUntil = 0;
+      let animTime = 0;
+      let particles = [];
+
+      // 엘리베이터 연출 상태
+      let elevAnim = {
+        active: false,
+        type: 'silver',
+        startTime: 0,
+        duration: 1850,
+        startFloor: 10000,
+        targetFloor: 9000,
+        dropAmount: 1000
+      };
+
+      function getZone(floor) {
+        if (floor >= 8001) return { name: '별빛 성층권', top: '#131936', bot: '#2A2F63', stairTop: '#E0E7FF', stairSide: '#4F46E5', theme: 'stars' };
+        if (floor >= 6001) return { name: '구름 하늘',   top: '#3B9ED8', bot: '#A8DCFA', stairTop: '#FFFFFF', stairSide: '#0284C7', theme: 'clouds' };
+        if (floor >= 4001) return { name: '노을 도시',   top: '#C25934', bot: '#F4B97A', stairTop: '#FFF7ED', stairSide: '#EA580C', theme: 'city' };
+        if (floor >= 2001) return { name: '푸른 숲마을', top: '#4A8BD1', bot: '#9EE0B8', stairTop: '#F0FDF4', stairSide: '#16A34A', theme: 'clouds' };
+        if (floor >= 1)    return { name: '수정 동굴',   top: '#1E1B4B', bot: '#4C1D95', stairTop: '#F3E8FF', stairSide: '#7C3AED', theme: 'crystals' };
+        return                    { name: '지구 중심 완주', top: '#451212', bot: '#C2410C', stairTop: '#FFEDD5', stairSide: '#EA580C', theme: 'crystals' };
+      }
+
+      function generateInitialStairs(startFloor) {
+        stairs = [];
+        currentIndex = 0;
+        let x = 0;
+        let y = 0;
+        let dir = 1;
+        stairs.push({ x, y, floor: startFloor, coin: false });
+
+        for (let i = 1; i <= 50; i++) {
+          const fl = startFloor - i;
+          if (fl < 0) break;
+          // 처음 3칸은 같은 방향으로 쉽게 적응
+          if (i > 3 && Math.random() < 0.42) {
+            dir = -dir;
+          }
+          x += dir * STEP_X;
+          y += STEP_Y;
+          const hasCoin = i > 1 && Math.random() < 0.24;
+          stairs.push({ x, y, floor: fl, coin: hasCoin });
+        }
+
+        playerX = stairs[0].x;
+        playerY = stairs[0].y;
+        camX = playerX;
+        camY = playerY;
+        facing = stairs.length > 1 ? (stairs[1].x > stairs[0].x ? 1 : -1) : 1;
+      }
+
+      function appendStairs() {
+        while (stairs.length - currentIndex < 35) {
+          const last = stairs[stairs.length - 1];
+          if (last.floor <= 0) break;
+          const prev = stairs[stairs.length - 2];
+          let dir = prev ? (last.x > prev.x ? 1 : -1) : 1;
+          if (Math.random() < 0.44) dir = -dir;
+          const nextFloor = last.floor - 1;
+          stairs.push({
+            x: last.x + dir * STEP_X,
+            y: last.y + STEP_Y,
+            floor: nextFloor,
+            coin: Math.random() < 0.24
+          });
+        }
+      }
+
+      function spawnParticles(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 40 + Math.random() * 110;
+          particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 40,
+            life: 0.45 + Math.random() * 0.3,
+            maxLife: 0.75,
+            color,
+            size: 3 + Math.random() * 3.5
+          });
+        }
+      }
+
+      function resetRun(startFloor = 10000) {
+        currentFloor = startFloor;
+        stepsDescended = 0;
+        runCoins = 0;
+        energy = 100;
+        fallVelY = 0;
+        stepBob = 0;
+        particles = [];
+        graceUntil = performance.now() + 1800;
+        generateInitialStairs(startFloor);
+        updateHud(false);
+      }
+
+      function startGame() {
+        document.getElementById('lobbyOverlay').classList.add('hidden');
+        document.getElementById('gameOverOverlay').classList.add('hidden');
+        document.getElementById('shopOverlay').classList.add('hidden');
+        resetRun(10000);
+        gameState = 'playing';
+      }
+
+      function handleStep(turnFirst) {
+        if (gameState !== 'playing') return;
+
+        if (turnFirst) {
+          facing = -facing;
+        }
+
+        const nextStair = stairs[currentIndex + 1];
+        if (!nextStair) return;
+
+        const targetX = playerX + facing * STEP_X;
+        const isCorrect = Math.abs(targetX - nextStair.x) < 2;
+
+        if (isCorrect) {
+          currentIndex++;
+          playerX = nextStair.x;
+          playerY = nextStair.y;
+          currentFloor = nextStair.floor;
+          stepsDescended++;
+          stepBob = 12;
+          energy = Math.min(100, energy + 9);
+          playSfx('step');
+
+          if (nextStair.coin) {
+            nextStair.coin = false;
+            saveData.coins += 10;
+            runCoins += 10;
+            playSfx('coin');
+            spawnParticles(playerX, playerY - 22, '#FFD166', 10);
+          }
+
+          if (currentFloor < saveData.bestFloor) {
+            saveData.bestFloor = Math.max(0, currentFloor);
+          }
+
+          appendStairs();
+          persistSave();
+          updateHud(true);
+
+          if (currentFloor <= 0) {
+            triggerClear();
+          }
+        } else {
+          // 잘못된 방향 → 추락
+          playerX = targetX;
+          playerY += STEP_Y * 0.5;
+          triggerFall();
+        }
+      }
+
+      function triggerFall() {
+        gameState = 'falling';
+        fallVelY = -120;
+        playSfx('fall');
+        spawnParticles(playerX, playerY - 20, '#FF595E', 14);
+        setTimeout(() => {
+          showGameOver(false);
+        }, 620);
+      }
+
+      function triggerClear() {
+        gameState = 'gameover';
+        playSfx('buy');
+        spawnParticles(playerX, playerY - 30, '#FFD166', 32);
+        spawnParticles(playerX, playerY - 30, '#FF6B9D', 24);
+        showGameOver(true);
+      }
+
+      /* =========================================================
+         6. 은/금 엘리베이터 (로비 & 게임오버에서만 호출됨)
+         ========================================================= */
+      function activateElevator(type, isRevive) {
+        if (gameState === 'elevator' || gameState === 'falling') return;
+        const cost = type === 'gold' ? 1000 : 500;
+        const drop = type === 'gold' ? 2000 : 1000;
+        const label = type === 'gold' ? '금 엘리베이터' : '은 엘리베이터';
+
+        if (saveData.coins < cost) {
+          showToast(`${label}는 ${cost.toLocaleString()}코인이 필요해요!`);
+          return;
+        }
+
+        document.getElementById('lobbyOverlay').classList.add('hidden');
+        document.getElementById('gameOverOverlay').classList.add('hidden');
+        document.getElementById('shopOverlay').classList.add('hidden');
+
+        if (!isRevive) {
+          resetRun(10000);
+        } else {
+          energy = 100;
+          fallVelY = 0;
+        }
+
+        saveData.coins -= cost;
+        persistSave();
+        updateHud(false);
+
+        const targetFloor = Math.max(0, currentFloor - drop);
+        const actualDrop = currentFloor - targetFloor;
+
+        gameState = 'elevator';
+        elevAnim = {
+          active: true,
+          type,
+          startTime: performance.now(),
+          duration: 1850,
+          startFloor: currentFloor,
+          targetFloor,
+          dropAmount: actualDrop
+        };
+        playSfx('elev_start');
+        showToast(`🛗 ${label} 탑승! -${actualDrop.toLocaleString()}층 초고속 하강!`);
+      }
+
+      function finishElevator() {
+        elevAnim.active = false;
+        currentFloor = Math.max(0, elevAnim.targetFloor);
+        stepsDescended += elevAnim.dropAmount;
+        if (currentFloor < saveData.bestFloor) {
+          saveData.bestFloor = currentFloor;
+        }
+        persistSave();
+        generateInitialStairs(currentFloor);
+        energy = 100;
+        graceUntil = performance.now() + 1800;
+        playSfx('elev_ding');
+        spawnParticles(playerX, playerY - 25, elevAnim.type === 'gold' ? '#FFD166' : '#E2E8F0', 22);
+        updateHud(true);
+
+        if (currentFloor <= 0) {
+          triggerClear();
+        } else {
+          gameState = 'playing';
+        }
+      }
+
+      /* =========================================================
+         7. HUD, 토스트, 로비, 상점, 게임오버 UI 제어
+         ========================================================= */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+      }
+
+      function updateHud(popFloor) {
+        const displayFloor = elevAnim.active ? Math.round(getCurrentElevFloor()) : currentFloor;
+        const floorEl = document.getElementById('floorNum');
+        floorEl.textContent = displayFloor.toLocaleString();
+        if (popFloor) {
+          floorEl.classList.remove('pop');
+          void floorEl.offsetWidth;
+          floorEl.classList.add('pop');
+          setTimeout(() => floorEl.classList.remove('pop'), 110);
+        }
+        document.getElementById('hudCoins').textContent = saveData.coins.toLocaleString();
+        document.getElementById('shopCoins').textContent = saveData.coins.toLocaleString();
+        document.getElementById('hudSteps').textContent = stepsDescended.toLocaleString();
+        document.getElementById('hudBest').textContent = saveData.bestFloor.toLocaleString();
+        document.getElementById('zoneBadge').textContent = getZone(displayFloor).name;
+
+        const fill = document.getElementById('energyFill');
+        fill.style.width = Math.max(0, Math.min(100, energy)) + '%';
+        fill.classList.toggle('low', energy < 30);
+      }
+
+      function showGameOver(isClear) {
+        gameState = 'gameover';
+        const titleEl = document.getElementById('overTitle');
+        const msgEl = document.getElementById('overMsg');
+        const elevBox = document.getElementById('overElevBox');
+
+        if (isClear) {
+          titleEl.textContent = '🎉 0층 완주 클리어!';
+          msgEl.textContent = '하늘 끝 10,000층에서 0층까지 완벽하게 내려왔어요!';
+          elevBox.style.display = 'none';
+        } else {
+          titleEl.textContent = '앗! 계단을 놓쳤어요!';
+          msgEl.textContent = '엘리베이터를 타면 여기서 바로 더 아래로 이어갈 수 있어요!';
+          elevBox.style.display = 'flex';
+        }
+
+        document.getElementById('resFloor').textContent = `${currentFloor.toLocaleString()}층`;
+        document.getElementById('resSteps').textContent = `${stepsDescended.toLocaleString()}계단`;
+        document.getElementById('resCoins').textContent = `+${runCoins.toLocaleString()}C`;
+        document.getElementById('resBest').textContent = `${saveData.bestFloor.toLocaleString()}층`;
+        document.getElementById('gameOverOverlay').classList.remove('hidden');
+      }
+
+      function renderLobbyCharacters() {
+        const grid = document.getElementById('lobbyCharGrid');
+        grid.innerHTML = '';
+        ['yuchan', 'dain', 'yeju'].forEach(id => {
+          const c = CHARACTERS[id];
+          const card = document.createElement('div');
+          card.className = 'char-card' + (saveData.selectedChar === id ? ' selected' : '');
+          card.innerHTML = `
+            <canvas width="128" height="152"></canvas>
+            <div class="char-name">${c.name}</div>
+            <div class="char-tag ${c.gender}">${c.tag}</div>
+          `;
+          const cv = card.querySelector('canvas');
+          const cctx = cv.getContext('2d');
+          drawCharacter(cctx, 64, 134, id, 1, 0, 2.0);
+
+          card.addEventListener('click', () => {
+            saveData.selectedChar = id;
+            persistSave();
+            playSfx('step');
+            renderLobbyCharacters();
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      /* 상점 로직 */
+      let currentShopTab = 'boy';
+      let shopReturnTo = 'lobby';
+
+      function openShop(from) {
+        shopReturnTo = from;
+        if (gameState === 'playing') {
+          gameState = 'lobby';
+        }
+        document.getElementById('lobbyOverlay').classList.add('hidden');
+        document.getElementById('gameOverOverlay').classList.add('hidden');
+        document.getElementById('shopOverlay').classList.remove('hidden');
+
+        // 현재 선택 캐릭터에 맞는 코너로 기본 오픈
+        const c = CHARACTERS[saveData.selectedChar];
+        currentShopTab = c.gender === 'boy' ? 'boy' : 'girl';
+        renderShop();
+      }
+
+      function closeShop() {
+        document.getElementById('shopOverlay').classList.add('hidden');
+        renderLobbyCharacters();
+        if (shopReturnTo === 'gameover') {
+          document.getElementById('gameOverOverlay').classList.remove('hidden');
+        } else {
+          document.getElementById('lobbyOverlay').classList.remove('hidden');
+        }
+      }
+
+      function drawItemIcon(cv, item, tab) {
+        const ictx = cv.getContext('2d');
+        ictx.clearRect(0, 0, cv.width, cv.height);
+        ictx.save();
+        ictx.strokeStyle = '#2B2338';
+        ictx.lineWidth = 3;
+        ictx.lineJoin = 'round';
+
+        if (tab === 'headband') {
+          ictx.translate(54, 118);
+          ictx.scale(1.9, 1.9);
+          if (item.type === 'none') {
+            ictx.fillStyle = '#CBD5E1';
+            ictx.font = 'bold 14px sans-serif';
+            ictx.textAlign = 'center';
+            ictx.fillText('없음', 0, -34);
+          } else {
+            drawHeadband(ictx, item, 1.9);
+          }
+        } else if (tab === 'boy') {
+          ictx.fillStyle = item.top;
+          ictx.beginPath();
+          ictx.roundRect(26, 20, 56, 54, 12);
+          ictx.fill();
+          ictx.stroke();
+          ictx.fillStyle = item.accent;
+          ictx.beginPath();
+          ictx.moveTo(42, 20);
+          ictx.lineTo(54, 42);
+          ictx.lineTo(66, 20);
+          ictx.closePath();
+          ictx.fill();
+          ictx.fillStyle = item.bottom;
+          ictx.fillRect(32, 74, 44, 18);
+          ictx.strokeRect(32, 74, 44, 18);
+        } else {
+          ictx.fillStyle = item.top;
+          ictx.beginPath();
+          ictx.moveTo(36, 20);
+          ictx.lineTo(72, 20);
+          ictx.lineTo(86, 88);
+          ictx.lineTo(22, 88);
+          ictx.closePath();
+          ictx.fill();
+          ictx.stroke();
+          ictx.fillStyle = item.accent;
+          ictx.beginPath();
+          ictx.moveTo(42, 20);
+          ictx.lineTo(54, 38);
+          ictx.lineTo(66, 20);
+          ictx.closePath();
+          ictx.fill();
+          ictx.stroke();
+        }
+        ictx.restore();
+      }
+
+      function renderShop() {
+        updateHud(false);
+        const charId = saveData.selectedChar;
+        const c = CHARACTERS[charId];
+        document.getElementById('shopCharTitle').textContent = `${c.name} (${c.tag})`;
+        const eqOutfit = getOutfitObj(charId);
+        const eqHb = getHeadbandObj(charId);
+        document.getElementById('shopCharEquipInfo').textContent = `${eqOutfit.name} · ${eqHb.name}`;
+
+        // 캐릭터 미리보기 캔버스
+        const pcv = document.getElementById('shopPreviewCanvas');
+        const pctx = pcv.getContext('2d');
+        pctx.clearRect(0, 0, pcv.width, pcv.height);
+        drawCharacter(pctx, 68, 146, charId, 1, 0, 2.2);
+
+        // 캐릭터 전환 칩
+        const sw = document.getElementById('shopCharSwitcher');
+        sw.innerHTML = '';
+        ['yuchan', 'dain', 'yeju'].forEach(id => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mini-chip' + (id === charId ? ' active' : '');
+          btn.textContent = CHARACTERS[id].name;
+          btn.addEventListener('click', () => {
+            saveData.selectedChar = id;
+            persistSave();
+            playSfx('step');
+            renderShop();
+          });
+          sw.appendChild(btn);
+        });
+
+        // 탭 활성화
+        document.querySelectorAll('.shop-tab').forEach(t => {
+          t.classList.toggle('active', t.dataset.tab === currentShopTab);
+        });
+
+        // 아이템 목록 렌더
+        const grid = document.getElementById('shopGrid');
+        grid.innerHTML = '';
+        const list = currentShopTab === 'boy' ? BOY_OUTFITS : (currentShopTab === 'girl' ? GIRL_OUTFITS : HEADBANDS);
+        const ownedList = currentShopTab === 'boy' ? saveData.ownedBoy : (currentShopTab === 'girl' ? saveData.ownedGirl : saveData.ownedHeadbands);
+
+        list.forEach(item => {
+          const isOwned = ownedList.includes(item.id);
+          const isEquipped = currentShopTab === 'headband'
+            ? (saveData.equipped[charId].headband === item.id)
+            : (saveData.equipped[charId].outfit === item.id);
+
+          const card = document.createElement('div');
+          card.className = 'shop-item' + (isEquipped ? ' equipped' : '');
+          card.innerHTML = `
+            <canvas width="108" height="108"></canvas>
+            <div class="shop-item-name">${item.name}</div>
+            <button type="button" class="shop-item-btn ${isEquipped ? 'active' : (isOwned ? 'owned' : '')}">
+              ${isEquipped ? '착용 중 ✓' : (isOwned ? '입히기' : `${item.price}C 구매`)}
+            </button>
+          `;
+          drawItemIcon(card.querySelector('canvas'), item, currentShopTab);
+
+          card.querySelector('button').addEventListener('click', () => {
+            if (!isOwned) {
+              if (saveData.coins < item.price) {
+                showToast(`코인이 부족해요! (${item.price}C 필요)`);
+                return;
+              }
+              saveData.coins -= item.price;
+              ownedList.push(item.id);
+              playSfx('buy');
+              showToast(`✨ ${item.name} 구매 완료!`);
+            } else {
+              playSfx('step');
+            }
+
+            // 착용 대상 자동 맞추기
+            if (currentShopTab === 'headband') {
+              saveData.equipped[charId].headband = item.id;
+            } else if (currentShopTab === 'boy') {
+              saveData.selectedChar = 'yuchan';
+              saveData.equipped.yuchan.outfit = item.id;
+            } else if (currentShopTab === 'girl') {
+              if (CHARACTERS[saveData.selectedChar].gender !== 'girl') {
+                saveData.selectedChar = 'dain';
+              }
+              saveData.equipped[saveData.selectedChar].outfit = item.id;
+            }
+
+            persistSave();
+            renderShop();
+          });
+
+          grid.appendChild(card);
+        });
+      }
+
+      /* =========================================================
+         8. 메인 렌더링 & 게임 루프
+         ========================================================= */
+      function getCurrentElevFloor() {
+        if (!elevAnim.active) return currentFloor;
+        const p = Math.min(1, (performance.now() - elevAnim.startTime) / elevAnim.duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        return elevAnim.startFloor - elevAnim.dropAmount * eased;
+      }
+
+      function resizeCanvas() {
+        const app = document.getElementById('app');
+        const rect = app.getBoundingClientRect();
+        viewW = rect.width;
+        viewH = rect.height;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(viewW * dpr);
+        canvas.height = Math.floor(viewH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawBackground(displayFloor) {
+        const z = getZone(displayFloor);
+        const grad = ctx.createLinearGradient(0, 0, 0, viewH);
+        grad.addColorStop(0, z.top);
+        grad.addColorStop(1, z.bot);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        // 테마별 배경 장식 (별 / 구름 / 도시 / 수정)
+        ctx.save();
+        if (z.theme === 'stars') {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+          for (let i = 0; i < 28; i++) {
+            const sx = ((i * 73) % viewW);
+            const sy = ((i * 119 - camY * 0.15) % viewH + viewH) % viewH;
+            const r = (i % 3 === 0) ? 2.2 : 1.3;
+            ctx.beginPath();
+            ctx.arc(sx, sy, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (z.theme === 'clouds') {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+          for (let i = 0; i < 6; i++) {
+            const cx = ((i * 110 + animTime * 10) % (viewW + 120)) - 60;
+            const cy = ((i * 140 - camY * 0.12) % viewH + viewH) % viewH;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, 42, 16, 0, 0, Math.PI * 2);
+            ctx.ellipse(cx + 22, cy - 8, 28, 14, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (z.theme === 'city') {
+          ctx.fillStyle = 'rgba(43, 35, 56, 0.22)';
+          for (let i = 0; i < 8; i++) {
+            const bw = 46;
+            const bh = 90 + (i % 4) * 45;
+            ctx.fillRect(i * 58, viewH - bh, bw, bh);
+          }
+        } else {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+          for (let i = 0; i < 10; i++) {
+            const cx = (i * 53) % viewW;
+            const cy = ((i * 97 - camY * 0.2) % viewH + viewH) % viewH;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - 12);
+            ctx.lineTo(cx + 8, cy);
+            ctx.lineTo(cx, cy + 12);
+            ctx.lineTo(cx - 8, cy);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawElevatorOverlay() {
+        const p = Math.min(1, (performance.now() - elevAnim.startTime) / elevAnim.duration);
+        const isGold = elevAnim.type === 'gold';
+
+        // 문 닫힘 → 고속 하강 → 문 열림
+        let doorClose = 1;
+        if (p < 0.18) doorClose = p / 0.18;
+        else if (p > 0.82) doorClose = (1 - p) / 0.18;
+
+        const halfW = (viewW * 0.5) * doorClose;
+
+        ctx.save();
+        // 왼쪽/오른쪽 엘리베이터 문
+        const doorGrad = ctx.createLinearGradient(0, 0, viewW, viewH);
+        if (isGold) {
+          doorGrad.addColorStop(0, '#FFF3B0');
+          doorGrad.addColorStop(0.5, '#FFD166');
+          doorGrad.addColorStop(1, '#F4A261');
+        } else {
+          doorGrad.addColorStop(0, '#F8FAFC');
+          doorGrad.addColorStop(0.5, '#CBD5E1');
+          doorGrad.addColorStop(1, '#94A3B8');
+        }
+        ctx.fillStyle = doorGrad;
+        ctx.strokeStyle = '#2B2338';
+        ctx.lineWidth = 4;
+
+        ctx.fillRect(0, 0, halfW, viewH);
+        ctx.strokeRect(-2, -2, halfW + 2, viewH + 4);
+
+        ctx.fillRect(viewW - halfW, 0, halfW, viewH);
+        ctx.strokeRect(viewW - halfW, -2, halfW + 2, viewH + 4);
+
+        // 중앙 층수 전광판
+        if (doorClose > 0.7) {
+          const curF = Math.round(getCurrentElevFloor());
+          ctx.fillStyle = '#1E1B4B';
+          ctx.strokeStyle = '#2B2338';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.roundRect(viewW * 0.5 - 125, viewH * 0.38, 250, 126, 22);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = isGold ? '#FFD166' : '#E2E8F0';
+          ctx.font = '20px BMJUA, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(isGold ? '✨ 금 엘리베이터 하강 중!' : '🛗 은 엘리베이터 하강 중!', viewW * 0.5, viewH * 0.38 + 38);
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '44px BMJUA, sans-serif';
+          ctx.fillText(`${curF.toLocaleString()}층`, viewW * 0.5, viewH * 0.38 + 92);
+
+          // 속도선 연출
+          ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+          ctx.lineWidth = 2.5;
+          for (let i = 0; i < 8; i++) {
+            const lx = 30 + i * ((viewW - 60) / 7);
+            const ly = ((animTime * 900 + i * 110) % viewH);
+            ctx.beginPath();
+            ctx.moveTo(lx, ly);
+            ctx.lineTo(lx, ly + 42);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      let lastTime = performance.now();
+      function gameLoop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        animTime += dt;
+
+        // 1. 상태 업데이트
+        if (gameState === 'playing') {
+          if (now > graceUntil) {
+            // 초반 넉넉, 내려갈수록 조금씩 긴장감 증가
+            const drain = 10 + Math.min(16, stepsDescended * 0.025);
+            energy -= drain * dt;
+            if (energy <= 0) {
+              energy = 0;
+              triggerFall();
+            }
+          }
+          updateHud(false);
+        } else if (gameState === 'falling') {
+          fallVelY += 720 * dt;
+          playerY += fallVelY * dt;
+        } else if (gameState === 'elevator') {
+          updateHud(false);
+          if (now - elevAnim.startTime >= elevAnim.duration) {
+            finishElevator();
+          }
+        }
+
+        stepBob *= Math.pow(0.001, dt);
+        camX += (playerX - camX) * Math.min(1, dt * 12);
+        camY += (playerY - camY) * Math.min(1, dt * 12);
+
+        // 파티클 업데이트
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 320 * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) particles.splice(i, 1);
+        }
+
+        // 2. 배경 그리기
+        const displayFloor = elevAnim.active ? Math.round(getCurrentElevFloor()) : currentFloor;
+        drawBackground(displayFloor);
+
+        // 3. 계단 & 캐릭터 그리기 (캐릭터를 화면 세로 44% 지점에 고정 → 상단 HUD와 절대 안 겹침)
+        const originX = viewW * 0.5 - camX;
+        const originY = viewH * 0.44 - camY;
+        const z = getZone(displayFloor);
+
+        const startIdx = Math.max(0, currentIndex - 4);
+        const endIdx = Math.min(stairs.length - 1, currentIndex + 16);
+
+        for (let i = startIdx; i <= endIdx; i++) {
+          const s = stairs[i];
+          const sx = originX + s.x;
+          const sy = originY + s.y;
+          const isCurrent = (i === currentIndex);
+          const isNext = (i === currentIndex + 1 && gameState === 'playing');
+
+          // 계단 측면
+          ctx.fillStyle = z.stairSide;
+          ctx.strokeStyle = '#2B2338';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.roundRect(sx - 34, sy, 68, 19, 7);
+          ctx.fill();
+          ctx.stroke();
+
+          // 계단 윗면
+          ctx.fillStyle = isCurrent ? '#FFE69C' : (isNext ? '#FFFBEB' : z.stairTop);
+          ctx.beginPath();
+          ctx.roundRect(sx - 34, sy - 6, 68, 12, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          // 바로 다음 계단: 황금빛 테두리 + 방향 화살표 힌트
+          if (isNext) {
+            const pulse = 0.55 + 0.35 * Math.sin(animTime * 8);
+            ctx.save();
+            ctx.strokeStyle = `rgba(255, 209, 102, ${pulse})`;
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.roundRect(sx - 37, sy - 9, 74, 31, 9);
+            ctx.stroke();
+
+            ctx.fillStyle = '#FF9F1C';
+            ctx.strokeStyle = '#2B2338';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(sx - 6, sy - 17);
+            ctx.lineTo(sx + 6, sy - 17);
+            ctx.lineTo(sx, sy - 10);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 코인 렌더링
+          if (s.coin) {
+            const bob = Math.sin(animTime * 6 + i) * 3;
+            ctx.save();
+            ctx.fillStyle = '#FFD166';
+            ctx.strokeStyle = '#2B2338';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(sx, sy - 18 + bob, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#2B2338';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('C', sx, sy - 14.5 + bob);
+            ctx.restore();
+          }
+        }
+
+        // 캐릭터 렌더링
+        drawCharacter(ctx, originX + playerX, originY + playerY - 4, saveData.selectedChar, facing, stepBob, 1.15);
+
+        // 파티클 렌더링
+        particles.forEach(pt => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(originX + pt.x, originY + pt.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // 엘리베이터 연출 오버레이
+        if (elevAnim.active) {
+          drawElevatorOverlay();
+        }
+
+        requestAnimationFrame(gameLoop);
+      }
+
+      /* =========================================================
+         9. 이벤트 바인딩 & 초기화
+         ========================================================= */
+      function bindEvents() {
+        const btnTurn = document.getElementById('btnTurn');
+        const btnDown = document.getElementById('btnDown');
+
+        const bindPress = (el, turnFirst) => {
+          el.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            el.classList.add('pressed');
+            handleStep(turnFirst);
+          });
+          const release = () => el.classList.remove('pressed');
+          el.addEventListener('pointerup', release);
+          el.addEventListener('pointercancel', release);
+          el.addEventListener('pointerleave', release);
+        };
+        bindPress(btnTurn, true);
+        bindPress(btnDown, false);
+
+        // 키보드 조작
+        window.addEventListener('keydown', (e) => {
+          if (gameState !== 'playing') return;
+          const k = e.key.toLowerCase();
+          if (k === 'arrowleft' || k === 'a' || k === 'z') {
+            e.preventDefault();
+            handleStep(true);
+          } else if (k === 'arrowright' || k === 'd' || k === ' ' || k === 'arrowdown') {
+            e.preventDefault();
+            handleStep(false);
+          }
+        });
+
+        // 로비 & 게임오버 버튼
+        document.getElementById('btnStart').addEventListener('click', startGame);
+        document.getElementById('btnRetry').addEventListener('click', startGame);
+        document.getElementById('btnLobbyShop').addEventListener('click', () => openShop('lobby'));
+        document.getElementById('btnShopHud').addEventListener('click', () => openShop('lobby'));
+        document.getElementById('btnOverShop').addEventListener('click', () => openShop('gameover'));
+        document.getElementById('btnCloseShop').addEventListener('click', closeShop);
+
+        document.getElementById('btnHomeHud').addEventListener('click', () => {
+          gameState = 'lobby';
+          document.getElementById('gameOverOverlay').classList.add('hidden');
+          document.getElementById('shopOverlay').classList.add('hidden');
+          renderLobbyCharacters();
+          document.getElementById('lobbyOverlay').classList.remove('hidden');
+        });
+        document.getElementById('btnOverLobby').addEventListener('click', () => {
+          gameState = 'lobby';
+          document.getElementById('gameOverOverlay').classList.add('hidden');
+          renderLobbyCharacters();
+          document.getElementById('lobbyOverlay').classList.remove('hidden');
+        });
+
+        // 소리 토글
+        const updateSoundIcon = () => {
+          document.getElementById('iconSoundOn').style.display = saveData.soundOn ? 'block' : 'none';
+          document.getElementById('iconSoundOff').style.display = saveData.soundOn ? 'none' : 'block';
+        };
+        updateSoundIcon();
+        document.getElementById('btnSound').addEventListener('click', () => {
+          saveData.soundOn = !saveData.soundOn;
+          persistSave();
+          updateSoundIcon();
+        });
+
+        // 상점 탭 전환
+        document.querySelectorAll('.shop-tab').forEach(tab => {
+          tab.addEventListener('click', () => {
+            currentShopTab = tab.dataset.tab;
+            playSfx('step');
+            renderShop();
+          });
+        });
+
+        // 은/금 엘리베이터 버튼 (로비 & 게임오버 전용)
+        document.getElementById('btnSilverLobby').addEventListener('click', () => activateElevator('silver', false));
+        document.getElementById('btnGoldLobby').addEventListener('click', () => activateElevator('gold', false));
+        document.getElementById('btnSilverOver').addEventListener('click', () => activateElevator('silver', true));
+        document.getElementById('btnGoldOver').addEventListener('click', () => activateElevator('gold', true));
+
+        window.addEventListener('resize', resizeCanvas);
+      }
+
+      window.onload = function () {
+        loadSave();
+        resizeCanvas();
+        resetRun(10000);
+        renderLobbyCharacters();
+        bindEvents();
+        updateHud(false);
+        requestAnimationFrame(gameLoop);
+      };
+    })();
+  </script>
+</body>
+</html>
